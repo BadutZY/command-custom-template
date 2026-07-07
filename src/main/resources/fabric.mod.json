@@ -1,0 +1,33 @@
+{
+	"schemaVersion": 1,
+	"id": "command-custom",
+	"version": "1.0.0",
+	"name": "Command Custom",
+	"description": "Customize any Minecraft command to your own alias!",
+	"authors": [
+		"BadutZY"
+	],
+	"contact": {
+		"homepage": "https://modrinth.com/user/BadutZY"
+	},
+	"license": "MIT",
+	"icon": "assets/command/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.example.command.CommandCustom"
+		],
+		"client": [
+			"com.example.command.CommandCustomClient"
+		]
+	},
+	"mixins": [
+		"cmd.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.16.10",
+		"minecraft": "~1.21",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
