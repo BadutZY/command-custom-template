@@ -542,7 +542,7 @@ public class CommandCustomScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == 256) { CommandConfig.save(); assert minecraft != null; minecraft.setScreenAndShow(parent); return true; }
+        if (event.isEscape()) { CommandConfig.save(); assert minecraft != null; minecraft.setScreenAndShow(parent); return true; }
         return super.keyPressed(event);
     }
 
