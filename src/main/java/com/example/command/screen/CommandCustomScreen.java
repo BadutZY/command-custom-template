@@ -64,7 +64,7 @@ public class CommandCustomScreen extends Screen {
 
     // ── Status bar ────────────────────────────────────────────────────────────
     private String statusMsg   = "";
-    private int    statusColor = 0xFFFFFF;
+    private int    statusColor = 0xFFFFFFFF;
     private long   statusTime  = 0;
 
     // ═════════════════════════════════════════════════════════════════════════
@@ -221,26 +221,26 @@ public class CommandCustomScreen extends Screen {
     private void doSave() {
         if (originalField == null || aliasField == null) return;
         String raw0 = originalField.getText().trim(), rawA = aliasField.getText().trim();
-        if (raw0.isEmpty() || rawA.isEmpty()) { status("§cBoth fields must be filled!", 0xFF5555); return; }
+        if (raw0.isEmpty() || rawA.isEmpty()) { status("§cBoth fields must be filled!", 0xFFFF5555); return; }
         String o = raw0.startsWith("/") ? raw0.substring(1) : raw0;
         String a = rawA.startsWith("/") ? rawA.substring(1) : rawA;
-        if (o.isEmpty() || a.isEmpty())     { status("§cInvalid command!", 0xFF5555); return; }
+        if (o.isEmpty() || a.isEmpty())     { status("§cInvalid command!", 0xFFFF5555); return; }
 
         if (editingOriginalKey != null && !editingOriginalKey.equalsIgnoreCase(o))
             CommandConfig.removeMapping(editingOriginalKey);
 
         Optional<String> conflict = CommandConfig.getOriginalForAlias(a);
         if (conflict.isPresent() && !conflict.get().equalsIgnoreCase(o)) {
-            status("§cAlias '/" + a + "' already used by /" + conflict.get() + "!", 0xFF5555); return;
+            status("§cAlias '/" + a + "' already used by /" + conflict.get() + "!", 0xFFFF5555); return;
         }
         if (CommandConfig.addMapping(o, a)) {
-            status("§aSaved! /" + o + " → /" + a, 0x55FF55);
+            status("§aSaved! /" + o + " → /" + a, 0xFF55FF55);
             editingOriginalKey = null;
             suggestions.clear();
             // rebuild resets the tab to normal "Save Command" state (removes Update/Cancel buttons)
             rebuild();
         } else {
-            status("§cFailed: alias conflict!", 0xFF5555);
+            status("§cFailed: alias conflict!", 0xFFFF5555);
         }
     }
 
@@ -253,13 +253,14 @@ public class CommandCustomScreen extends Screen {
     // ═════════════════════════════════════════════════════════════════════════
     @Override
     public void render(DrawContext ctx, int mx, int my, float delta) {
-        renderBackground(ctx, mx, my, delta);
+        // 1.21.6: the background (and blur) is already rendered once per frame by Screen#renderWithTooltip.
+        // Calling renderBackground() here again crashes with "Can only blur once per frame".
         super.render(ctx, mx, my, delta);
 
         int cx = this.width / 2;
 
         // ── Title ─────────────────────────────────────────────────────────────
-        ctx.drawCenteredTextWithShadow(textRenderer, "§l§bCommand Custom", cx, TITLE_Y, 0xFFFFFF);
+        ctx.drawCenteredTextWithShadow(textRenderer, "§l§bCommand Custom", cx, TITLE_Y, 0xFFFFFFFF);
 
         // ── Tab active underline ───────────────────────────────────────────────
         int tabW = 110, gap = 4;
@@ -296,21 +297,21 @@ public class CommandCustomScreen extends Screen {
 
         if (editingOriginalKey != null)
             ctx.drawCenteredTextWithShadow(textRenderer,
-                    "§6Editing: §e/" + editingOriginalKey, cx, CONTENT_Y, 0xFFFF55);
+                    "§6Editing: §e/" + editingOriginalKey, cx, CONTENT_Y, 0xFFFFFF55);
 
         ctx.drawTextWithShadow(textRenderer, "§7Minecraft Command:",
-                cx - fieldW - 6, labelY, 0xAAAAAA);
+                cx - fieldW - 6, labelY, 0xFFAAAAAA);
         ctx.drawTextWithShadow(textRenderer, "§7Custom Command:",
-                cx + 6, labelY, 0xAAAAAA);
+                cx + 6, labelY, 0xFFAAAAAA);
 
         // Help hints (suggestions are rendered separately at the very end)
         int hintBase = fieldY + (editingOriginalKey != null ? 76 : 52);
         ctx.drawCenteredTextWithShadow(textRenderer,
                 "§8Left: original MC command   |   Right: your custom alias",
-                cx, hintBase, 0x888888);
+                cx, hintBase, 0xFF888888);
         ctx.drawCenteredTextWithShadow(textRenderer,
                 "§8e.g.  §7/gamemode creative  §8→  §7/creative",
-                cx, hintBase + 11, 0x888888);
+                cx, hintBase + 11, 0xFF888888);
     }
 
     // ── Suggestion overlay – always on top of everything ─────────────────────
@@ -324,9 +325,8 @@ public class CommandCustomScreen extends Screen {
         int cnt = Math.min(MAX_SUGG, suggestions.size() - suggestionScroll);
         int dropH = cnt * SUGG_H + (suggestions.size() > MAX_SUGG ? 12 : 2);
 
-        // Elevated z so it draws over widgets
-        ctx.getMatrices().push();
-        ctx.getMatrices().translate(0, 0, 400);
+        // 1.21.6: matrices are 2D now (no z). Draw order = submission order, and this overlay is drawn last
+        ctx.getMatrices().pushMatrix();
 
         // Solid dark background with border
         ctx.fill(sx - 1, sy - 1, sx + fieldW + 1, sy + dropH + 1, 0xFF222222);  // border
@@ -337,7 +337,7 @@ public class CommandCustomScreen extends Screen {
             int iy    = sy + i * SUGG_H;
             boolean hov = mx >= sx && mx < sx + fieldW && my >= iy && my < iy + SUGG_H;
             if (hov) ctx.fill(sx, iy, sx + fieldW, iy + SUGG_H, 0x66FFFFFF);
-            ctx.drawTextWithShadow(textRenderer, "§f/" + s, sx + 3, iy + 3, 0xFFFFFF);
+            ctx.drawTextWithShadow(textRenderer, "§f/" + s, sx + 3, iy + 3, 0xFFFFFFFF);
         }
 
         if (suggestions.size() > MAX_SUGG) {
@@ -346,10 +346,10 @@ public class CommandCustomScreen extends Screen {
             ctx.drawTextWithShadow(textRenderer,
                     "§8▲▼ scroll  " + (suggestionScroll + 1) + "-"
                             + (suggestionScroll + cnt) + " / " + suggestions.size(),
-                    sx + 3, footerY + 2, 0x888888);
+                    sx + 3, footerY + 2, 0xFF888888);
         }
 
-        ctx.getMatrices().pop();
+        ctx.getMatrices().popMatrix();
     }
 
     // ── List tab rendering ────────────────────────────────────────────────────
@@ -369,9 +369,9 @@ public class CommandCustomScreen extends Screen {
         // ── Column header row ──────────────────────────────────────────────────
         int headerY = CONTENT_Y + 14;  // well below the tab bar separator
         ctx.drawCenteredTextWithShadow(textRenderer, "§7Minecraft Command",
-                pl + (divX - pl) / 2, headerY, 0xAAAAAA);
+                pl + (divX - pl) / 2, headerY, 0xFFAAAAAA);
         ctx.drawCenteredTextWithShadow(textRenderer, "§7Custom Command",
-                divX + (btnStartX - divX) / 2, headerY, 0xAAAAAA);
+                divX + (btnStartX - divX) / 2, headerY, 0xFFAAAAAA);
 
         // ── Panel background ───────────────────────────────────────────────────
         ctx.fill(pl, lt, pl + pw, lt + lh, 0x88000000);
@@ -383,7 +383,7 @@ public class CommandCustomScreen extends Screen {
 
         if (rows.isEmpty()) {
             ctx.drawCenteredTextWithShadow(textRenderer, "§8No command mappings yet.",
-                    pl + pw / 2, lt + lh / 2 - 4, 0x888888);
+                    pl + pw / 2, lt + lh / 2 - 4, 0xFF888888);
             return;
         }
 
@@ -408,11 +408,11 @@ public class CommandCustomScreen extends Screen {
 
             // left column text
             drawWrapped(ctx, "§a/" + row.original,
-                    pl + PAD, ry + PAD, cw, 0x55FF55);
+                    pl + PAD, ry + PAD, cw, 0xFF55FF55);
 
             // right column text
             drawWrapped(ctx, "§b/" + row.alias,
-                    divX + PAD, ry + PAD, cw, 0x55FFFF);
+                    divX + PAD, ry + PAD, cw, 0xFF55FFFF);
 
             // buttons – vertically centred in row
             int by = ry + (row.height - BTN_H) / 2;
@@ -421,14 +421,14 @@ public class CommandCustomScreen extends Screen {
             ctx.fill(btnStartX, by, btnStartX + BTN_W, by + BTN_H,
                     eHov ? 0xBB226622 : 0x88114411);
             ctx.drawCenteredTextWithShadow(textRenderer, "§a✎",
-                    btnStartX + BTN_W / 2, by + 3, 0x55FF55);
+                    btnStartX + BTN_W / 2, by + 3, 0xFF55FF55);
 
             int dx = btnStartX + BTN_W + BTN_GAP;
             boolean dHov = mx >= dx && mx < dx + BTN_W && my >= by && my < by + BTN_H;
             ctx.fill(dx, by, dx + BTN_W, by + BTN_H,
                     dHov ? 0xBB662222 : 0x88441111);
             ctx.drawCenteredTextWithShadow(textRenderer, "§c✖",
-                    dx + BTN_W / 2, by + 3, 0xFF5555);
+                    dx + BTN_W / 2, by + 3, 0xFFFF5555);
         }
 
         ctx.disableScissor();
@@ -509,7 +509,7 @@ public class CommandCustomScreen extends Screen {
                     }
                     if (mx >= dx && mx < dx + BTN_W && my >= by && my < by + BTN_H) {
                         CommandConfig.removeMapping(row.original);
-                        status("§eRemoved: /" + row.original, 0xFFFF55);
+                        status("§eRemoved: /" + row.original, 0xFFFFFF55);
                         wrapCache.clear(); refreshRows(); return true;
                     }
                 }
