@@ -17,8 +17,8 @@ public class CommandCustom implements ModInitializer {
         CommandConfig.load();
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            CustomCommandManager.registerCustomCommands(server.getCommandManager().getDispatcher(), server);
-            ListCommand.register(server.getCommandManager().getDispatcher());
+            CustomCommandManager.registerCustomCommands(server.getCommands().getDispatcher(), server);
+            ListCommand.register(server.getCommands().getDispatcher());
         });
 
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
