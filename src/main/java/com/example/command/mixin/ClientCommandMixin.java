@@ -1,7 +1,7 @@
 package com.example.command.mixin;
 
 import com.example.command.config.CommandConfig;
-import net.minecraft.client.network.ClientPlayNetworkHandler;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -15,10 +15,10 @@ import java.util.Optional;
  * This allows singleplayer / integrated server usage where the server-side dispatcher
  * might not have the alias registered yet.
  */
-@Mixin(ClientPlayNetworkHandler.class)
+@Mixin(ClientPacketListener.class)
 public abstract class ClientCommandMixin {
 
-    @ModifyVariable(method = "sendCommand", at = @At("HEAD"), argsOnly = true)
+    @ModifyVariable(method = "sendUnattendedCommand", at = @At("HEAD"), argsOnly = true)
     private String commandCustom_redirectCommand(String command) {
         if (command == null) return null;
         // command here is without leading slash
