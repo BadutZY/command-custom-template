@@ -18,7 +18,7 @@ import java.util.Optional;
 @Mixin(ClientPlayNetworkHandler.class)
 public abstract class ClientCommandMixin {
 
-    @ModifyVariable(method = "sendCommand", at = @At("HEAD"), argsOnly = true)
+    @ModifyVariable(method = "runClickEventCommand", at = @At("HEAD"), argsOnly = true)
     private String commandCustom_redirectCommand(String command) {
         if (command == null) return null;
         // command here is without leading slash
