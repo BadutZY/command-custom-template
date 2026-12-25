@@ -18,7 +18,7 @@ public class MainMenuButtonInjector {
 
         Button button = Button.builder(
                 Component.literal("§bCustom Command"),
-                btn -> client.setScreen(new CommandCustomScreen(screen))
+                btn -> client.setScreenAndShow(new CommandCustomScreen(screen))
         ).bounds(btnX, btnY, btnWidth, btnHeight).build();
 
         Screens.getWidgets(screen).add(button);

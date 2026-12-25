@@ -103,7 +103,7 @@ public class CommandCustomScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("§cBack"), b -> {
             CommandConfig.save();
             assert minecraft != null;
-            minecraft.setScreen(parent);
+            minecraft.setScreenAndShow(parent);
         }).bounds(cx - 50, this.height - 26, 100, 20).build());
     }
 
@@ -542,7 +542,7 @@ public class CommandCustomScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == 256) { CommandConfig.save(); assert minecraft != null; minecraft.setScreen(parent); return true; }
+        if (event.key() == 256) { CommandConfig.save(); assert minecraft != null; minecraft.setScreenAndShow(parent); return true; }
         return super.keyPressed(event);
     }
 
@@ -554,6 +554,6 @@ public class CommandCustomScreen extends Screen {
         init();
     }
 
-    @Override public void onClose() { CommandConfig.save(); assert minecraft != null; minecraft.setScreen(parent); }
+    @Override public void onClose() { CommandConfig.save(); assert minecraft != null; minecraft.setScreenAndShow(parent); }
     @Override public boolean isPauseScreen() { return false; }
 }
