@@ -254,10 +254,15 @@ public class CommandCustomScreen extends Screen {
     //  render
     // ═════════════════════════════════════════════════════════════════════════
     @Override
-    public void extractRenderState(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor ctx) {
+        // 26.4: mouse position and partial tick are no longer passed as parameters;
+        // they are read from the GuiGraphicsExtractor instead.
+        int mx = ctx.mouseX();
+        int my = ctx.mouseY();
+
         // 26.1: the background (and blur) is already extracted once per frame by Screen.
         // Extracting the background again here would crash with "Can only blur once per frame".
-        super.extractRenderState(ctx, mx, my, delta);
+        super.extractRenderState(ctx);
 
         int cx = this.width / 2;
 
@@ -327,8 +332,8 @@ public class CommandCustomScreen extends Screen {
         int cnt = Math.min(MAX_SUGG, suggestions.size() - suggestionScroll);
         int dropH = cnt * SUGG_H + (suggestions.size() > MAX_SUGG ? 12 : 2);
 
-        // Matrices are 2D (no z). Draw order = submission order, and this overlay is drawn last
-        ctx.pose().pushMatrix();
+        // Draw order = submission order, and this overlay is drawn last
+        // (26.4: no pose stack is provided while drawing, and none was needed here).
 
         // Solid dark background with border
         ctx.fill(sx - 1, sy - 1, sx + fieldW + 1, sy + dropH + 1, 0xFF222222);  // border
@@ -350,8 +355,6 @@ public class CommandCustomScreen extends Screen {
                             + (suggestionScroll + cnt) + " / " + suggestions.size(),
                     sx + 3, footerY + 2, 0xFF888888, true);
         }
-
-        ctx.pose().popMatrix();
     }
 
     // ── List tab rendering ────────────────────────────────────────────────────

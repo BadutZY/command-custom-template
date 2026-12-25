@@ -3,13 +3,12 @@ package com.example.command;
 import com.example.command.config.CommandConfig;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.commands.arguments.StringArgument;
 
 import java.util.*;
 
@@ -21,7 +20,7 @@ public class CustomCommandManager {
      * Register all custom aliases into the dispatcher.
      * Should be called after the server is started (so all vanilla commands are registered).
      */
-    public static void registerCustomCommands(CommandDispatcher<CommandSourceStack> dispatcher, MinecraftServer server) {
+    public static void registerCustomCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         for (Map.Entry<String, String> entry : CommandConfig.getCommandMappings().entrySet()) {
             String original = entry.getKey(); // e.g. "gamemode creative"
             String alias = entry.getValue();  // e.g. "creative"
@@ -42,9 +41,9 @@ public class CustomCommandManager {
 
         // Allow extra arguments after the alias (for commands like /gamemode → /gm <mode>)
         builder.then(
-                RequiredArgumentBuilder.<CommandSourceStack, String>argument("args", StringArgumentType.greedyString())
+                RequiredArgumentBuilder.<CommandSourceStack, String>argument("args", StringArgument.greedyString())
                         .executes(ctx -> {
-                            String extraArgs = StringArgumentType.getString(ctx, "args");
+                            String extraArgs = ctx.getArgument("args", String.class);
                             String fullCommand = original + " " + extraArgs;
                             return executeOriginal(ctx.getSource(), dispatcher, fullCommand);
                         })

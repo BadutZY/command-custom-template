@@ -16,9 +16,11 @@ public class CommandCustom implements ModInitializer {
         LOGGER.info("Command Custom Mod initialized!");
         CommandConfig.load();
 
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            CustomCommandManager.registerCustomCommands(server.getCommands().getDispatcher(), server);
-            ListCommand.register(server.getCommands().getDispatcher());
+        // 26.4: Commands#getDispatcher() no longer exists, so the dispatcher is obtained
+        // from Fabric's command registration callback instead.
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+            CustomCommandManager.registerCustomCommands(dispatcher);
+            ListCommand.register(dispatcher);
         });
 
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
