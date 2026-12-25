@@ -6,7 +6,7 @@ import java.util.List;
 public class MinecraftCommands {
 
     /**
-     * A curated list of all major Minecraft 1.21.4 commands (without leading slash).
+     * A curated list of all major Minecraft commands (without leading slash).
      * Used for suggestion/autocomplete in the config screen.
      */
     public static final List<String> ALL_COMMANDS = Arrays.asList(
